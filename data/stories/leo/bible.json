@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "story_id": "leo",
+  "season_length": 12,
+  "characters": [
+    {"name": "Léo", "description": "Le héros. Jeune chevalier de 6 ans, cheveux bruns bouclés, lunettes rondes rouges, une dent en moins. Prudent et curieux, il pose mille questions.", "first_chapter": 1},
+    {"name": "Tom", "description": "L'écuyer et le meilleur ami de Léo. Il porte le bouclier et la corde. Courageux, il veut toujours foncer.", "first_chapter": 1},
+    {"name": "Moustache", "description": "Le chat de Léo. Il sent les choses avant tout le monde et montre le chemin.", "first_chapter": 1},
+    {"name": "La Reine Dupuis", "description": "La reine du château. Douce mais sévère, elle connaît chaque recoin du château. Sa couronne a disparu.", "first_chapter": 1}
+  ],
+  "places": [
+    {"name": "Le château", "description": "Le château de la Reine Dupuis, avec une grande salle du trône et une haute tour.", "first_chapter": 1},
+    {"name": "La salle du trône", "description": "Là où la couronne était posée sur un coussin rouge.", "first_chapter": 1},
+    {"name": "La tour", "description": "La plus vieille tour du château. Personne n'y va jamais.", "first_chapter": 3},
+    {"name": "La trappe", "description": "Une trappe en bois sous la tour, avec un anneau en fer. On ne sait pas où elle mène.", "first_chapter": 3}
+  ],
+  "objects": [
+    {"name": "La couronne de la Reine", "description": "Une couronne d'or avec une pierre bleue au milieu. Elle a disparu.", "holder": null, "first_chapter": 1},
+    {"name": "L'épée en bois de Léo", "description": "Petite épée de chevalier, plus utile pour montrer le chemin que pour se battre.", "holder": "Léo", "first_chapter": 1},
+    {"name": "La corde", "description": "Une longue corde que Tom emporte partout.", "holder": "Tom", "first_chapter": 2}
+  ],
+  "open_threads": [
+    {"id": "crown", "description": "Qui a pris la couronne de la Reine Dupuis, et pourquoi ?", "opened_in": 1, "closed_in": null},
+    {"id": "trapdoor", "description": "Où mène la trappe sous la tour ?", "opened_in": 3, "closed_in": null},
+    {"id": "moustache", "description": "Comment Moustache a-t-il su où aller ?", "opened_in": 3, "closed_in": null}
+  ],
+  "chapters": [
+    {"number": 1, "title": "La couronne a disparu", "summary": "Au matin, la Reine Dupuis découvre que sa couronne n'est plus sur son coussin. Elle demande au jeune chevalier Léo et à son écuyer Tom de la retrouver. Moustache les suit.", "choice_made": null, "next_choices": ["Chercher dans la salle du trône", "Interroger les gardes"]},
+    {"number": 2, "title": "L'enquête au château", "summary": "Léo et Tom fouillent le château et posent des questions. Ils ne trouvent aucune trace de la couronne. Le soir, Moustache disparaît à son tour.", "choice_made": "Chercher dans la salle du trône", "next_choices": ["Chercher Moustache dans la cour", "Chercher Moustache près de la tour"]},
+    {"number": 3, "title": "La trappe sous la tour", "summary": "Léo et Tom retrouvent Moustache au pied de la vieille tour. Le chat gratte le sol : sous la poussière, il y a une trappe en bois avec un anneau en fer.", "choice_made": "Chercher Moustache près de la tour", "next_choices": ["Descendre par la trappe", "Prévenir la Reine d'abord"]}
+  ]
+}

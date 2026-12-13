@@ -1,0 +1,25 @@
+# One profile per run. For each role: the main model first, then fallbacks in order.
+# Model ids: "ollama:<name>", "anthropic:<model>", "openai:<model>".
+#
+# local: open-weight models on a CPU with 8 GB of RAM. The planner, writer and adapter
+# share one model so Ollama keeps it loaded; the reviewer is another family, as in v1.
+
+[local]
+planner = ["ollama:qwen3:4b"]
+writer = ["ollama:qwen3:4b"]
+adapter = ["ollama:qwen3:4b"]
+reviewer = ["ollama:gemma3:4b"]
+
+# api: the v1 setup (Claude Sonnet / Haiku, GPT reviewer), with a fallback per provider.
+[api]
+planner = ["anthropic:claude-sonnet-5-5", "openai:gpt-5.5"]
+writer = ["anthropic:claude-sonnet-5-5", "openai:gpt-5.5"]
+adapter = ["anthropic:claude-haiku-5-5", "ollama:qwen3:4b"]
+reviewer = ["openai:gpt-5.5", "anthropic:claude-sonnet-5-5"]
+
+# hybrid: local writing, API review. Tells whether a strong judge changes the verdict.
+[hybrid]
+planner = ["ollama:qwen3:4b"]
+writer = ["ollama:qwen3:4b"]
+adapter = ["ollama:qwen3:4b"]
+reviewer = ["openai:gpt-5.5", "ollama:gemma3:4b"]
