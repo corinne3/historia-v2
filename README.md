@@ -12,6 +12,8 @@ v2 asks three questions:
 
 > Story content and prompts are in French: the letters are written for French-speaking children. The heroes are fictional and come from the hackathon brief.
 
+Why these tools and not others (LlamaIndex, CrewAI…): [ADR-001](docs/adr-001-frameworks.md).
+
 ## Workflow
 
 ```mermaid
