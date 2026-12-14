@@ -59,7 +59,7 @@ def load_profiles(path: Path = PROFILES_FILE) -> dict[str, dict[str, list[str]]]
     return profiles
 
 
-def make_chat(model_id: str, temperature: float = 0.7) -> BaseChatModel:
+def make_chat(model_id: str, temperature: float = 0.7, keep_alive: str | None = None) -> BaseChatModel:
     """Build a LangChain chat model from "provider:model"."""
     provider, _, model = model_id.partition(":")
     if provider == "ollama":
@@ -70,11 +70,11 @@ def make_chat(model_id: str, temperature: float = 0.7) -> BaseChatModel:
             temperature=temperature,
             reasoning=False,  # no thinking tokens: too slow on CPU
             num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "8192")),
-            keep_alive=os.getenv("OLLAMA_KEEP_ALIVE", "5m"),
+            keep_alive=keep_alive or os.getenv("OLLAMA_KEEP_ALIVE", "5m"),
             base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
             # Small models in JSON mode can loop on whitespace forever: cap the answer,
             # and give up after a while so the retry or the fallback takes over.
-            num_predict=int(os.getenv("OLLAMA_NUM_PREDICT", "4096")),
+            num_predict=int(os.getenv("OLLAMA_NUM_PREDICT", "3072")),
             client_kwargs={"timeout": float(os.getenv("OLLAMA_TIMEOUT_S", "1200"))},
         )
     if provider == "anthropic":
@@ -129,7 +129,12 @@ class ModelSet:
 
     def chat(self, model_id: str) -> BaseChatModel | Runnable:
         if model_id not in self._chats:
-            self._chats[model_id] = make_chat(model_id)
+            # With 8 GB of RAM, two models in memory means swapping to disk (10x slower).
+            # A model used only to review is unloaded right after each call; the writing
+            # model stays loaded between the planner, the writer and the adapter.
+            writing = {m for r in ("planner", "writer", "adapter") for m in self.models.get(r, [])}
+            unload = model_id.startswith("ollama:") and model_id not in writing
+            self._chats[model_id] = make_chat(model_id, keep_alive="0s" if unload else None)
         return self._chats[model_id]
 
     def runnable(self, role: str, output: type[BaseModel]) -> Runnable:

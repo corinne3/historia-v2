@@ -57,8 +57,9 @@ class State(TypedDict, total=False):
     draft: Draft
     chapter: Chapter
     review: Review
-    best: Chapter  # best reviewed version so far
+    best: Chapter | None  # best reviewed version of the current round
     iteration: int
+    round_start: int  # iteration where the current round began (a parent's request starts a new one)
     remarks: dict[str, list[str]]
     restart_from: str
     human_rounds: int
@@ -238,7 +239,8 @@ def build_graph(models: ModelSet, max_iterations: int = 3, checkpointer: Any = N
                 "restart_from": restart, "costs": [cost]}
 
     def after_review(state: State) -> str:
-        if state["review"].passed or state["iteration"] >= max_iterations:
+        reviewed = state["iteration"] - state.get("round_start", 1) + 1
+        if state["review"].passed or reviewed >= max_iterations:
             return "human"
         return "next_round"
 
@@ -250,6 +252,7 @@ def build_graph(models: ModelSet, max_iterations: int = 3, checkpointer: Any = N
         decision = interrupt({
             "title": chapter.title,
             "iteration": chapter.iteration,
+            "latest_iteration": state["iteration"],
             "review": chapter.review.model_dump(),
             "text": chapter_text(chapter),
         })
@@ -258,8 +261,10 @@ def build_graph(models: ModelSet, max_iterations: int = 3, checkpointer: Any = N
             return Command(update={"chapter": chapter, "status": "approved"}, goto="save")
         if action == "revise":
             comment = decision.get("comment", "") if isinstance(decision, dict) else ""
+            # A new round: the versions the parent has seen no longer count as "best".
             return Command(update={"remarks": {"writer": [f"Demande du parent : {comment}"]},
                                    "iteration": state["iteration"] + 1,
+                                   "round_start": state["iteration"] + 1, "best": None,
                                    "human_rounds": state["human_rounds"] + 1},
                            goto="writer")
         return Command(update={"status": "rejected"}, goto="save")

@@ -33,7 +33,9 @@ class Progress(BaseCallbackHandler):
         tokens = ""
         try:
             usage = response.generations[0][0].message.usage_metadata or {}
-            tokens = f", {usage.get('output_tokens', '?')} jetons écrits"
+            out = usage.get("output_tokens") or 0
+            elapsed = max(time.monotonic() - t, 0.1)
+            tokens = f", {out} jetons écrits ({out / elapsed:.1f}/s), {usage.get('input_tokens', '?')} lus"
         except (AttributeError, IndexError):
             pass
         print(f"[{self._clock()}] ok {LABELS.get(role, role)} : {time.monotonic() - t:.0f} s{tokens}", flush=True)

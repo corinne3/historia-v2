@@ -101,3 +101,20 @@ def test_retry_after_a_crash_reruns_only_the_failed_step(tmp_path):
     result = graph.invoke(None, config)  # what `historia resume <id> retry` does
     assert fake.calls == ["planner", "writer", "adapter", "reviewer"]
     assert "__interrupt__" in result
+
+
+def test_parent_revision_starts_a_new_round(tmp_path):
+    """14 Dec bug: after a parent's revise, the old version (5/5 before code checks) came back as 'best'."""
+    fake = FakeModel([5, 2, 2, 2])
+    graph, config, _ = run(fake, tmp_path)
+    result = graph.invoke(Command(resume={"action": "revise", "comment": "moins de répétitions"}), config)
+    payload = result["__interrupt__"][0].value
+    assert fake.calls.count("reviewer") == 4  # 1 + a new round of 3 versions
+    assert payload["iteration"] >= 2  # never the version the parent sent back
+    assert payload["latest_iteration"] == 4
+
+
+def test_review_only_model_is_unloaded_after_each_call():
+    models = ModelSet("local")
+    assert models.chat("ollama:llama3.2:3b").keep_alive == "0s"
+    assert models.chat("ollama:qwen3:4b").keep_alive != "0s"

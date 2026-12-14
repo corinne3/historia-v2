@@ -51,8 +51,10 @@ def _show(result: dict, thread_id: str) -> None:
         payload = pending[0].value
         review = payload["review"]
         print(payload["text"])
+        shown, latest = payload["iteration"], payload.get("latest_iteration", payload["iteration"])
         print(f"\nRelecteur : {review['weighted_average']}/5, "
-              f"{'validé' if review['passed'] else 'pas validé'} (version {payload['iteration']})")
+              f"{'validé' if review['passed'] else 'pas validé'} (version {shown}"
+              + (f", la meilleure des versions relues ; la dernière est la {latest})" if shown != latest else ")"))
         for s in review["scores"]:
             print(f"  {s['criterion']:<17} {s['score']}/5  {s['remark']}")
         print(f"\nÀ toi : historia resume {thread_id} approve | revise \"...\" | reject")
