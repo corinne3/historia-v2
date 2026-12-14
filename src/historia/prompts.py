@@ -239,4 +239,6 @@ Pour chaque critère, donne une remarque courte et concrète. Si la note est sou
 - planner : ce qui se passe, le choix de l'enfant, la cohérence, le suspense ;
 - writer : la façon d'écrire, le ton, les dialogues ;
 - adapter : la longueur, le vocabulaire, la part lue par l'enfant.
-Si la note est 5, target_agent vaut null. Donne les 6 critères, une seule fois chacun."""
+Si la note est 5, target_agent vaut null. Donne les 6 critères, une seule fois chacun.
+
+Avant de noter, cherche les défauts : phrases répétées, détails qui ne veulent rien dire, illustrations mal placées, noms de personnages faux. Tiens compte des problèmes détectés par le code. Un chapitre qui a un défaut ne mérite pas 5."""

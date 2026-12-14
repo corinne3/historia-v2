@@ -29,6 +29,7 @@ flowchart LR
 - **writer**: the chapter, split between the parent's narration and the child's lines.
 - **adapter**: fits the reading level, using measures computed by code (sentence length, Manulex word frequency per school grade, share of text read by the child).
 - **reviewer**: a model of another family scores 6 criteria and names which agent must fix what. Code, not the model, computes the weighted average and the pass/fail decision. At most 2 corrections.
+- **code checks** (`checks.py`): repeated sentences, grouped illustrations, unknown speakers, a cliffhanger written twice. Each one caps the matching score. Why: on the first real local run, the 3B reviewer gave 5/5 on every criterion to a chapter with all four faults.
 - **human review**: the graph stops (`interrupt`) and waits for a parent. State is saved in SQLite, so the answer can come hours later, from another process.
 
 ## Profiles

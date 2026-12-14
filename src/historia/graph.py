@@ -21,6 +21,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
 from historia import prompts
+from historia.checks import Problem, check
 from historia.llm import ModelSet
 from historia.metrics import measure
 from historia.prompts import CRITERION_WEIGHTS, DEFAULT_TARGET, Draft, DraftBlock, RawReview
@@ -111,8 +112,9 @@ def chapter_text(chapter: Chapter) -> str:
 
 
 def reviewer_prompt(hero: HeroSheet, bible: StoryBible, request: ChapterRequest,
-                    chapter: Chapter) -> str:
+                    chapter: Chapter, problems: list[Problem] | None = None) -> str:
     feedback = request.feedback.value if request.feedback else "aucun"
+    found = "\n".join(f"- {p.message}" for p in problems or []) or "aucun"
     return (f"<fiche_heros>\n{hero.model_dump_json(indent=2)}\n</fiche_heros>\n\n"
             f"<bible>\n{bible.model_dump_json(indent=2)}\n</bible>\n\n"
             f"Chapitre {request.chapter_number} sur {bible.season_length}.\n"
@@ -120,11 +122,16 @@ def reviewer_prompt(hero: HeroSheet, bible: StoryBible, request: ChapterRequest,
             f"Idée libre : {request.free_idea or 'aucune'}.\n"
             f"Avis sur la lettre précédente : {feedback}.\n\n"
             f"<mesures>\n{chapter.metrics.model_dump_json(indent=2)}\n</mesures>\n\n"
+            f"<problemes_detectes_par_le_code>\n{found}\n</problemes_detectes_par_le_code>\n\n"
             f"<chapitre>\n{chapter_text(chapter)}\n</chapitre>")
 
 
-def build_review(raw: RawReview, model: str) -> Review:
+def build_review(raw: RawReview, model: str, problems: list[Problem] | None = None) -> Review:
+    """Scores from the model, capped by the problems found by code; average and verdict by code."""
     by_criterion = {s.criterion: s for s in raw.scores}
+    caps: dict[str, list[Problem]] = {}
+    for p in problems or []:
+        caps.setdefault(p.criterion, []).append(p)
     missing = [c for c in CRITERION_WEIGHTS if c not in by_criterion]
     if missing:
         raise ValueError(f"Reviewer forgot criteria: {missing}")
@@ -132,9 +139,14 @@ def build_review(raw: RawReview, model: str) -> Review:
     for criterion, weight in CRITERION_WEIGHTS.items():
         s = by_criterion[criterion]
         score = max(1, min(5, s.score))
+        remark = s.remark
         target = (s.target_agent or DEFAULT_TARGET[criterion]) if score < 5 else None
+        for p in caps.get(criterion, []):
+            if score > p.max_score:
+                score, target = p.max_score, p.agent
+            remark = f"{remark} [Code] {p.message}"
         scores.append(CriterionScore(criterion=criterion, score=score, weight=weight,
-                                     remark=s.remark, target_agents=[target] if target else []))
+                                     remark=remark, target_agents=[target] if target else []))
     average = sum(s.score * s.weight for s in scores) / sum(s.weight for s in scores)
     passed = average >= MIN_AVERAGE and all(s.score >= MIN_PER_CRITERION for s in scores)
     return Review(reviewer_model=model, scores=scores, weighted_average=round(average, 2),
@@ -198,9 +210,10 @@ def build_graph(models: ModelSet, max_iterations: int = 3, checkpointer: Any = N
 
     def reviewer(state: State, config: RunnableConfig) -> dict:
         chapter = state["chapter"]
-        user = reviewer_prompt(state["hero"], state["bible"], state["request"], chapter)
+        problems = check(chapter, state["hero"], state["bible"])
+        user = reviewer_prompt(state["hero"], state["bible"], state["request"], chapter, problems)
         raw, cost = models.ask("reviewer", prompts.REVIEWER_SYSTEM, user, RawReview, config)
-        review = build_review(raw, cost.model)
+        review = build_review(raw, cost.model, problems)
         chapter = chapter.model_copy(update={"review": review})
         best = state.get("best")
         if best is None or review.weighted_average > best.review.weighted_average:

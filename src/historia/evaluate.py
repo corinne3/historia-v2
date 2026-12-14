@@ -22,6 +22,7 @@ from pathlib import Path
 from langgraph.checkpoint.memory import InMemorySaver
 
 from historia import tracing
+from historia.checks import check
 from historia.graph import build_graph, build_review, reviewer_prompt
 from historia.llm import ROOT, ModelSet
 from historia.prompts import REVIEWER_SYSTEM, RawReview, level_target
@@ -83,6 +84,7 @@ def run_case(case: dict, models: ModelSet, max_iterations: int) -> dict:
         scores={s.criterion: s.score for s in chapter.review.scores},
         metrics=chapter.metrics.model_dump(),
         level=level_checks(chapter, hero),
+        code_problems=[p.message for p in check(chapter, hero, StoryBible.model_validate(state["bible"].model_dump()))],
         cost_eur=round(sum(c.cost_eur for c in costs), 4),
         calls=len(costs),
         fallbacks=sum(c.fallback_used for c in costs),
@@ -134,12 +136,13 @@ def judge(model_id: str) -> None:
         bible = (StoryBible.model_validate_json(bible_path.read_text(encoding="utf-8"))
                  if bible_path.exists() else StoryBible(story_id=hero.story_id))
         try:
+            problems = check(chapter, hero, bible)
             raw, cost = models.ask("reviewer", REVIEWER_SYSTEM,
-                                   reviewer_prompt(hero, bible, chapter.request, chapter), RawReview)
+                                   reviewer_prompt(hero, bible, chapter.request, chapter, problems), RawReview)
         except Exception as error:
             print(f"{path.parent.name}/{path.stem}: judge failed ({type(error).__name__})")
             continue
-        review = build_review(raw, cost.model)
+        review = build_review(raw, cost.model, problems)
         record.setdefault("judges", {})[key] = {
             "score": review.weighted_average, "passed": review.passed,
             "scores": {s.criterion: s.score for s in review.scores}, "cost_eur": cost.cost_eur}
