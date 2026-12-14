@@ -37,7 +37,7 @@ flowchart LR
 
 | Profile | Planner / writer | Adapter | Reviewer |
 |---|---|---|---|
-| `local` | Ollama `qwen3:4b` | Ollama `qwen3:4b` | Ollama `gemma3:4b` |
+| `local` | Ollama `qwen3:4b` | Ollama `qwen3:4b` | Ollama `llama3.2:3b` |
 | `api` | Claude Sonnet 5.5 → GPT-5.5 | Claude Haiku 5.5 → local | GPT-5.5 → Claude Sonnet 5.5 |
 | `hybrid` | local | local | GPT-5.5 → local |
 
@@ -47,7 +47,7 @@ Needs [uv](https://docs.astral.sh/uv/) and [Ollama](https://ollama.com/).
 
 ```sh
 ollama pull qwen3:4b
-ollama pull gemma3:4b
+ollama pull llama3.2:3b
 uv sync
 cp .env.example .env            # add keys for the api profile and Langfuse, if any
 sh scripts/download_manulex.sh  # optional: rare-word measure (CC BY-NC-SA 3.0, not committed)
