@@ -1,0 +1,38 @@
+# Server setup (16 GB of RAM or more). On a laptop with 8 GB, run natively instead:
+# see docs/deployment.md.
+#
+#   docker compose up -d ollama
+#   docker compose exec ollama ollama pull qwen3:4b
+#   docker compose exec ollama ollama pull llama3.2:3b
+#   docker compose run --rm historia historia run data/stories/leo 4 --profile local
+#   docker compose run --rm historia historia-eval run --profile local
+#
+# Tracing: set LANGFUSE_* in .env, pointing to Langfuse Cloud or to a self-hosted
+# Langfuse (its own compose file: https://langfuse.com/self-hosting/deployment/docker-compose).
+
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    environment:
+      OLLAMA_KEEP_ALIVE: 10m
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      retries: 5
+
+  historia:
+    build: .
+    env_file: .env
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+    volumes:
+      - ./runs:/app/runs
+      - ./data/lexicons:/app/data/lexicons
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+volumes:
+  ollama:

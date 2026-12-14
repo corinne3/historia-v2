@@ -60,6 +60,10 @@ uv run pytest -q                                  # no model needed
 
 On a CPU, one chapter takes 10 to 30 minutes. The console prints each model call as it starts and ends. `OLLAMA_NUM_PREDICT` (default 4096) caps an answer, and `OLLAMA_TIMEOUT_S` (default 1200) stops a call that hangs, so the retry or the fallback takes over.
 
+## Docker
+
+On the 8 GB development laptop, everything runs natively and tracing uses Langfuse Cloud: a self-hosted Langfuse needs about 16 GB on its own. A `Dockerfile` and a `docker-compose.yml` (app + Ollama) are provided for a server. Details and reasons: [docs/deployment.md](docs/deployment.md).
+
 ## Evaluation
 
 `eval/requests.jsonl` holds 24 requests: 4 fictional heroes from CP to CM1, first chapters and a chapter 4 with a story bible, different choices, free ideas and reading feedback.
@@ -82,6 +86,7 @@ Measured per profile: crash rate, pass rate (first try and after corrections), c
 | First real runs on CPU | to do |
 | Evaluation set (24 requests), runner, same-judge re-scoring, report | done, tested with fake models |
 | API vs local comparison | to do |
+| Docker image and compose file for a server | image built and tested; compose not run end to end |
 | Local illustrations (SD-Turbo, CPU) | to do |
 
 ## Credits
