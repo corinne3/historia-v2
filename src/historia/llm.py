@@ -72,6 +72,10 @@ def make_chat(model_id: str, temperature: float = 0.7) -> BaseChatModel:
             num_ctx=int(os.getenv("OLLAMA_NUM_CTX", "8192")),
             keep_alive=os.getenv("OLLAMA_KEEP_ALIVE", "5m"),
             base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
+            # Small models in JSON mode can loop on whitespace forever: cap the answer,
+            # and give up after a while so the retry or the fallback takes over.
+            num_predict=int(os.getenv("OLLAMA_NUM_PREDICT", "4096")),
+            client_kwargs={"timeout": float(os.getenv("OLLAMA_TIMEOUT_S", "1200"))},
         )
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic

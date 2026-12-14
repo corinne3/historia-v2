@@ -57,6 +57,8 @@ uv run historia resume <thread_id> approve        # or: revise "more suspense" /
 uv run pytest -q                                  # no model needed
 ```
 
+On a CPU, one chapter takes 10 to 30 minutes. The console prints each model call as it starts and ends. `OLLAMA_NUM_PREDICT` (default 4096) caps an answer, and `OLLAMA_TIMEOUT_S` (default 1200) stops a call that hangs, so the retry or the fallback takes over.
+
 ## Evaluation
 
 `eval/requests.jsonl` holds 24 requests: 4 fictional heroes from CP to CM1, first chapters and a chapter 4 with a story bible, different choices, free ideas and reading feedback.

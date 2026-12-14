@@ -19,6 +19,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
 from historia import tracing
+from historia.progress import Progress
 from historia.graph import build_graph
 from historia.llm import ROOT, ModelSet
 
@@ -31,7 +32,7 @@ def _checkpointer():
 
 
 def _config(thread_id: str, profile: str) -> dict:
-    return {"configurable": {"thread_id": thread_id}, "callbacks": tracing.callbacks(),
+    return {"configurable": {"thread_id": thread_id}, "callbacks": [Progress(), *tracing.callbacks()],
             "metadata": {"langfuse_session_id": thread_id, "profile": profile},
             "run_name": f"chapter:{profile}"}
 
@@ -75,6 +76,7 @@ def main(argv: list[str] | None = None) -> None:
             (RUNS / "threads" / f"{thread_id}.json").write_text(
                 json.dumps({"profile": args.profile, "max_iterations": args.max_iterations}))
             graph = build_graph(ModelSet(args.profile), args.max_iterations, saver)
+            print(f"Run {thread_id}. Langfuse : {'activé' if tracing.enabled() else 'désactivé'}.", flush=True)
             result = graph.invoke({"story_dir": str(args.story_dir), "chapter_number": args.chapter},
                                   _config(thread_id, args.profile))
         else:
