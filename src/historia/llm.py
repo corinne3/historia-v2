@@ -92,7 +92,8 @@ class Answer:
     output_tokens: int
 
 
-def _structured(model_id: str, chat: BaseChatModel | Runnable, output: type[BaseModel]) -> Runnable:
+def _structured(model_id: str, chat: BaseChatModel | Runnable, output: type[BaseModel],
+                errors: dict[str, int] | None = None) -> Runnable:
     """One model, structured output. Raises on a malformed answer, so the fallback can take over."""
     if isinstance(chat, BaseChatModel):
         kwargs = {"method": "json_schema"} if model_id.startswith("ollama:") else {}
@@ -103,6 +104,8 @@ def _structured(model_id: str, chat: BaseChatModel | Runnable, output: type[Base
     def check(result: dict) -> Answer:
         parsed = result.get("parsed")
         if parsed is None:
+            if errors is not None:
+                errors[model_id] = errors.get(model_id, 0) + 1
             raise StructuredOutputError(f"{model_id}: {result.get('parsing_error')}")
         usage = getattr(result.get("raw"), "usage_metadata", None) or {}
         return Answer(parsed, model_id, usage.get("input_tokens", 0), usage.get("output_tokens", 0))
@@ -118,6 +121,7 @@ class ModelSet:
         self.profile = profile
         self.models = models or load_profiles()[profile]
         self._chats = chats or {}  # injected fakes, keyed by model id
+        self.format_errors: dict[str, int] = {}  # malformed answers per model, for the evaluation
 
     def chat(self, model_id: str) -> BaseChatModel | Runnable:
         if model_id not in self._chats:
@@ -126,7 +130,7 @@ class ModelSet:
 
     def runnable(self, role: str, output: type[BaseModel]) -> Runnable:
         ids = self.models[role]
-        chain = [_structured(i, self.chat(i), output).with_retry(stop_after_attempt=2)
+        chain = [_structured(i, self.chat(i), output, self.format_errors).with_retry(stop_after_attempt=2)
                  for i in ids]
         primary, fallbacks = chain[0], chain[1:]
         return primary.with_fallbacks(fallbacks) if fallbacks else primary

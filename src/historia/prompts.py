@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from historia.schemas import (
     ChapterRequest,
@@ -215,6 +215,13 @@ class RawReview(BaseModel):
 
     scores: list[RawScore]
     summary: str
+
+    @model_validator(mode="after")
+    def all_criteria(self) -> "RawReview":
+        missing = set(CRITERION_WEIGHTS) - {s.criterion for s in self.scores}
+        if missing:  # a malformed answer: the retry or the fallback model takes over
+            raise ValueError(f"missing criteria: {sorted(missing)}")
+        return self
 
 
 REVIEWER_SYSTEM = """Tu es le relecteur d'une lettre-feuilleton illustrée pour un enfant de 6 à 12 ans qui n'aime pas lire. Le parent lit le récit, l'enfant lit les répliques de son héros (marquées ENFANT).

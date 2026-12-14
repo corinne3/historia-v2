@@ -1,0 +1,23 @@
+{
+  "story_id": "sami",
+  "first_name": "Sami",
+  "age": 7,
+  "grade": "CE1",
+  "reading_level": "Lit des phrases courtes, lentement, préfère qu'on lui lise",
+  "appearance": "Cheveux noirs courts, pull jaune, baskets qui clignotent",
+  "personality": "Rêveur, drôle, adore les robots",
+  "universe": "Espace",
+  "art_style": "Dessin animé aux couleurs vives",
+  "close_people": [
+    {
+      "name": "Lina",
+      "role": "grande sœur",
+      "description": ""
+    },
+    {
+      "name": "Bip",
+      "role": "robot jouet",
+      "description": "Dans l'histoire : un vrai petit robot qui parle"
+    }
+  ]
+}

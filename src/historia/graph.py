@@ -110,6 +110,19 @@ def chapter_text(chapter: Chapter) -> str:
     return "\n".join(lines)
 
 
+def reviewer_prompt(hero: HeroSheet, bible: StoryBible, request: ChapterRequest,
+                    chapter: Chapter) -> str:
+    feedback = request.feedback.value if request.feedback else "aucun"
+    return (f"<fiche_heros>\n{hero.model_dump_json(indent=2)}\n</fiche_heros>\n\n"
+            f"<bible>\n{bible.model_dump_json(indent=2)}\n</bible>\n\n"
+            f"Chapitre {request.chapter_number} sur {bible.season_length}.\n"
+            f"Choix de l'enfant : {request.choice_text or 'aucun'}. "
+            f"Idée libre : {request.free_idea or 'aucune'}.\n"
+            f"Avis sur la lettre précédente : {feedback}.\n\n"
+            f"<mesures>\n{chapter.metrics.model_dump_json(indent=2)}\n</mesures>\n\n"
+            f"<chapitre>\n{chapter_text(chapter)}\n</chapitre>")
+
+
 def build_review(raw: RawReview, model: str) -> Review:
     by_criterion = {s.criterion: s for s in raw.scores}
     missing = [c for c in CRITERION_WEIGHTS if c not in by_criterion]
@@ -141,7 +154,7 @@ def build_graph(models: ModelSet, max_iterations: int = 3, checkpointer: Any = N
         bible_path = story_dir / "bible.json"
         bible = (StoryBible.model_validate_json(bible_path.read_text(encoding="utf-8"))
                  if bible_path.exists() else StoryBible(story_id=hero.story_id))
-        request = ChapterRequest.model_validate_json(
+        request = state.get("request") or ChapterRequest.model_validate_json(
             (story_dir / "chapters" / f"{n:02d}" / "request.json").read_text(encoding="utf-8"))
         return {"hero": hero, "bible": bible, "request": request, "iteration": 1,
                 "remarks": {}, "human_rounds": 0, "status": "running"}
@@ -184,15 +197,8 @@ def build_graph(models: ModelSet, max_iterations: int = 3, checkpointer: Any = N
         return {"draft": adapted, "chapter": chapter, "costs": [cost]}
 
     def reviewer(state: State, config: RunnableConfig) -> dict:
-        chapter, request = state["chapter"], state["request"]
-        choice = request.choice_text or "aucun"
-        user = (f"<fiche_heros>\n{state['hero'].model_dump_json(indent=2)}\n</fiche_heros>\n\n"
-                f"<bible>\n{state['bible'].model_dump_json(indent=2)}\n</bible>\n\n"
-                f"Chapitre {request.chapter_number} sur {state['bible'].season_length}.\n"
-                f"Choix de l'enfant : {choice}. Idée libre : {request.free_idea or 'aucune'}.\n"
-                f"Avis sur la lettre précédente : {request.feedback.value if request.feedback else 'aucun'}.\n\n"
-                f"<mesures>\n{chapter.metrics.model_dump_json(indent=2)}\n</mesures>\n\n"
-                f"<chapitre>\n{chapter_text(chapter)}\n</chapitre>")
+        chapter = state["chapter"]
+        user = reviewer_prompt(state["hero"], state["bible"], state["request"], chapter)
         raw, cost = models.ask("reviewer", prompts.REVIEWER_SYSTEM, user, RawReview, config)
         review = build_review(raw, cost.model)
         chapter = chapter.model_copy(update={"review": review})

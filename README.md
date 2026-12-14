@@ -57,6 +57,19 @@ uv run historia resume <thread_id> approve        # or: revise "more suspense" /
 uv run pytest -q                                  # no model needed
 ```
 
+## Evaluation
+
+`eval/requests.jsonl` holds 24 requests: 4 fictional heroes from CP to CM1, first chapters and a chapter 4 with a story bible, different choices, free ideas and reading feedback.
+
+```sh
+uv run historia-eval run --profile local        # resumable, one JSON per case in runs/eval/
+uv run historia-eval run --profile api
+uv run historia-eval judge --model openai:gpt-5.5  # one judge for all chapters
+uv run historia-eval report
+```
+
+Measured per profile: crash rate, pass rate (first try and after corrections), correction rounds, malformed JSON answers, fallbacks, reading-level targets hit (length, sentence length, share read by the child), Manulex rare-word ratio, minutes and euros per chapter. Each profile's reviewer is a different model, so quality is compared with the same judge for every chapter.
+
 ## Status
 
 | Step | State |
@@ -64,7 +77,8 @@ uv run pytest -q                                  # no model needed
 | LangGraph workflow, fallbacks, human review with SQLite checkpoints | done, tested with fake models |
 | Langfuse tracing | wired, to test |
 | First real runs on CPU | to do |
-| Evaluation set (20 to 30 requests) and API vs local comparison | to do |
+| Evaluation set (24 requests), runner, same-judge re-scoring, report | done, tested with fake models |
+| API vs local comparison | to do |
 | Local illustrations (SD-Turbo, CPU) | to do |
 
 ## Credits

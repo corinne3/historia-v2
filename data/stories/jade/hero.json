@@ -1,0 +1,23 @@
+{
+  "story_id": "jade",
+  "first_name": "Jade",
+  "age": 8,
+  "grade": "CE2",
+  "reading_level": "Lit bien les mots courants, se décourage sur les longs paragraphes",
+  "appearance": "Tresses brunes, lunettes de plongée sur le front, ciré vert",
+  "personality": "Calme, observatrice, protège les animaux",
+  "universe": "Sous la mer",
+  "art_style": "Aquarelle douce",
+  "close_people": [
+    {
+      "name": "M. Diallo",
+      "role": "maître",
+      "description": "Dans l'histoire : le capitaine du sous-marin"
+    },
+    {
+      "name": "Pistache",
+      "role": "tortue",
+      "description": ""
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "story_id": "nina",
+  "first_name": "Nina",
+  "age": 9,
+  "grade": "CM1",
+  "reading_level": "Lit seule des textes courts, bute sur les mots longs",
+  "appearance": "Cheveux roux mi-longs, bandana bleu, sac à dos trop grand",
+  "personality": "Téméraire, bavarde, collectionne les cailloux",
+  "universe": "Aventure",
+  "art_style": "BD européenne",
+  "close_people": [
+    {
+      "name": "Malo",
+      "role": "petit frère",
+      "description": ""
+    },
+    {
+      "name": "Rose",
+      "role": "mamie",
+      "description": ""
+    }
+  ]
+}
