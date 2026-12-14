@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal, TypedDict
 
 from langchain_core.runnables import RunnableConfig
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Command, interrupt
 
@@ -63,6 +64,16 @@ class State(TypedDict, total=False):
     human_rounds: int
     status: Literal["running", "approved", "rejected"]
     costs: Annotated[list[CostEntry], operator.add]
+
+
+# Types the checkpointer may rebuild from a saved state (LangGraph refuses unknown types).
+CHECKPOINT_TYPES = [HeroSheet, StoryBible, ChapterRequest, ScenePlan, Draft, Chapter, Review, CostEntry]
+
+
+def serializer() -> JsonPlusSerializer:
+    from historia.schemas import Feedback
+
+    return JsonPlusSerializer(allowed_msgpack_modules=[*CHECKPOINT_TYPES, Feedback])
 
 
 # --------------------------------------------------------------------------- conversions

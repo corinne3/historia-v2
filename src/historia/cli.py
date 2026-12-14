@@ -2,6 +2,7 @@
 
     historia run data/stories/leo 4 --profile local
     historia resume <thread_id> approve | revise "plus de suspense" | reject
+    historia resume <thread_id> retry      # after a crash: rerun from the step that failed
 
 `run` stops at the human review step and prints the chapter. Answer at once, or come back
 later with `resume`: the state is kept in runs/checkpoints.sqlite.
@@ -11,6 +12,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
+from contextlib import contextmanager
 import sys
 import uuid
 from pathlib import Path
@@ -20,15 +23,20 @@ from langgraph.types import Command
 
 from historia import tracing
 from historia.progress import Progress
-from historia.graph import build_graph
+from historia.graph import build_graph, serializer
 from historia.llm import ROOT, ModelSet
 
 RUNS = ROOT / "runs"
 
 
+@contextmanager
 def _checkpointer():
     RUNS.mkdir(exist_ok=True)
-    return SqliteSaver.from_conn_string(str(RUNS / "checkpoints.sqlite"))
+    conn = sqlite3.connect(RUNS / "checkpoints.sqlite", check_same_thread=False)
+    try:
+        yield SqliteSaver(conn, serde=serializer())
+    finally:
+        conn.close()
 
 
 def _config(thread_id: str, profile: str) -> dict:
@@ -65,7 +73,7 @@ def main(argv: list[str] | None = None) -> None:
     run.add_argument("--max-iterations", type=int, default=3)
     resume = sub.add_parser("resume", help="answer the human review step")
     resume.add_argument("thread_id")
-    resume.add_argument("action", choices=["approve", "revise", "reject"])
+    resume.add_argument("action", choices=["approve", "revise", "reject", "retry"])
     resume.add_argument("comment", nargs="?", default="")
     args = parser.parse_args(argv)
 
@@ -86,8 +94,9 @@ def main(argv: list[str] | None = None) -> None:
                 sys.exit(f"Run inconnu : {thread_id}")
             meta = json.loads(meta_file.read_text())
             graph = build_graph(ModelSet(meta["profile"]), meta["max_iterations"], saver)
-            result = graph.invoke(Command(resume={"action": args.action, "comment": args.comment}),
-                                  _config(thread_id, meta["profile"]))
+            command = None if args.action == "retry" else Command(
+                resume={"action": args.action, "comment": args.comment})
+            result = graph.invoke(command, _config(thread_id, meta["profile"]))
         _show(result, thread_id)
     tracing.flush()
 

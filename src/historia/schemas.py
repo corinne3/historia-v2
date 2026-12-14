@@ -185,7 +185,7 @@ class CriterionScore(BaseModel):
     score: int = Field(ge=1, le=5)
     weight: int = Field(description="2 pour desire_to_read et story_coherence, sinon 1")
     remark: str
-    target_agents: list[Literal["scenarist", "writer", "level_adapter", "illustrator"]] = Field(
+    target_agents: list[Literal["planner", "writer", "adapter"]] = Field(
         default=[], description="Agents à qui renvoyer la remarque"
     )
 
