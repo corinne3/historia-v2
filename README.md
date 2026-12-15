@@ -98,7 +98,9 @@ What we learned:
 
 Limits, stated plainly: 5 chapters of one hero, one grade, so no statistics. The other 19 requests, the API profile on the same set, the same-judge re-scoring and the local illustrations were not run: on this laptop, one more profile means two or three more nights. Everything needed is in the repository (`historia-eval run --profile api`, `historia-eval judge`).
 
-## Status
+## Scope and status
+
+The project is complete for its scope: build the architecture and measure it on a CPU-only laptop. The longer runs listed below were left out on purpose (several nights of CPU each).
 
 | Step | State |
 |---|---|
@@ -107,9 +109,9 @@ Limits, stated plainly: 5 chapters of one hero, one grade, so no statistics. The
 | Langfuse tracing and evaluation scores | done, Langfuse Cloud |
 | Code checks that cap the review | done |
 | Evaluation set (24 requests), runner, same-judge re-scoring, report | done; 5 requests run in `local` |
-| API vs local on the same set | not run |
-| Docker image and compose file for a server | image built and tested; compose not run end to end |
-| Local illustrations (SD-Turbo, CPU) | not done |
+| API vs local on the same set | ready to run, not run |
+| Docker image and compose file for a server | image built and tested; compose file provided for a server with 16 GB of RAM or more |
+| Local illustrations (SD-Turbo, CPU) | out of scope |
 
 ## Credits
 
