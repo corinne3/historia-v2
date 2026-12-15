@@ -77,17 +77,39 @@ uv run historia-eval report
 
 Measured per profile: crash rate, pass rate (first try and after corrections), correction rounds, malformed JSON answers, fallbacks, reading-level targets hit (length, sentence length, share read by the child), Manulex rare-word ratio, minutes and euros per chapter. Each profile's reviewer is a different model, so quality is compared with the same judge for every chapter.
 
+## Results (December 2026)
+
+Measured on the development laptop: Intel Core i5-1155G7, 8 GB of RAM, no GPU, `local` profile (qwen3:4b writes, llama3.2:3b reviews), traced in Langfuse Cloud.
+
+**5 chapters of the evaluation set** (CP level, chapter 4 of Léo's story):
+
+| Crashed | Bad JSON | Passed by the local reviewer | At the target length | Correction rounds | Minutes per chapter | EUR per chapter |
+|---|---|---|---|---|---|---|
+| 0 % | 0 | 80 % | **0 %** | 1.4 | 44 | 0 |
+
+For reference, Historia v1 on APIs (Claude Sonnet and Haiku, GPT reviewer, image models): about 12 minutes and 1.45 EUR per chapter, text and images, measured on one chapter.
+
+What we learned:
+
+1. **The orchestration held.** No crash and no malformed answer left unhandled in 5 chapters. When a review step crashed during development, the SQLite checkpoint let the run restart from that step instead of redoing 15 minutes of writing.
+2. **A 3B reviewer approves almost everything.** It passed 80 % of the chapters while none reached the target length (about 170 words for at least 200 to 250). On the first chapter, it gave 5/5 on all six criteria to a text with repeated sentences, grouped illustrations and the hero called "hero". Checks that code can do (length, repetition, names, layout) now cap the review scores: a small model should not be the judge of what a program can measure.
+3. **On 8 GB, memory is the bottleneck, not compute.** With the writing and the review model loaded together, Windows swapped to disk and generation fell from about 2.7 to 0.2 tokens per second. The review-only model is now unloaded after each call.
+4. **Local is free but 3 to 4 times slower, and weaker.** Fine for drafts or for private data; not for a product that sends letters to children without a stronger judge.
+
+Limits, stated plainly: 5 chapters of one hero, one grade, so no statistics. The other 19 requests, the API profile on the same set, the same-judge re-scoring and the local illustrations were not run: on this laptop, one more profile means two or three more nights. Everything needed is in the repository (`historia-eval run --profile api`, `historia-eval judge`).
+
 ## Status
 
 | Step | State |
 |---|---|
-| LangGraph workflow, fallbacks, human review with SQLite checkpoints | done, tested with fake models |
-| Langfuse tracing | wired, to test |
-| First real runs on CPU | to do |
-| Evaluation set (24 requests), runner, same-judge re-scoring, report | done, tested with fake models |
-| API vs local comparison | to do |
+| LangGraph workflow, review loop, human review with SQLite checkpoints, retry after a crash | done, run on real models |
+| LangChain structured output, retries and fallbacks per provider | done |
+| Langfuse tracing and evaluation scores | done, Langfuse Cloud |
+| Code checks that cap the review | done |
+| Evaluation set (24 requests), runner, same-judge re-scoring, report | done; 5 requests run in `local` |
+| API vs local on the same set | not run |
 | Docker image and compose file for a server | image built and tested; compose not run end to end |
-| Local illustrations (SD-Turbo, CPU) | to do |
+| Local illustrations (SD-Turbo, CPU) | not done |
 
 ## Credits
 
