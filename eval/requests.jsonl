@@ -3,22 +3,22 @@
 {"id": "leo-03", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": 1, "choice_text": "Descendre par la trappe", "free_idea": null, "feedback": "trop_facile"}}
 {"id": "leo-04", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": 1, "choice_text": "Descendre par la trappe", "free_idea": "Moustache trouve une clé", "feedback": "parfait"}}
 {"id": "leo-05", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": 1, "choice_text": "Demander de l'aide à la Reine", "free_idea": null, "feedback": "parfait"}}
-{"id": "leo-06", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": 1, "choice_text": "Demander de l'aide à la Reine", "free_idea": "Tom a peur du noir", "feedback": "trop_dur"}}
-{"id": "leo-07", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": 1, "choice_text": "Suivre Moustache dans la tour", "free_idea": null, "feedback": null}}
-{"id": "leo-08", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": null, "choice_text": null, "free_idea": "Un dragon gentil vit sous le château", "feedback": "parfait"}}
 {"id": "nina-01", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": null, "feedback": null}}
-{"id": "nina-02", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Nina trouve un caillou qui brille", "feedback": null}}
-{"id": "nina-03", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Malo se perd dans la forêt", "feedback": null}}
-{"id": "nina-04", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Une carte au trésor dans le grenier de mamie Rose", "feedback": null}}
-{"id": "nina-05", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": null, "feedback": "trop_dur"}}
-{"id": "nina-06", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Nina parle avec un renard", "feedback": "trop_facile"}}
 {"id": "sami-01", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": null, "feedback": null}}
-{"id": "sami-02", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Bip tombe en panne sur la Lune", "feedback": null}}
-{"id": "sami-03", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Une planète en bonbons", "feedback": null}}
-{"id": "sami-04", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Lina construit une fusée en carton", "feedback": "trop_dur"}}
-{"id": "sami-05", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": null, "feedback": "parfait"}}
 {"id": "jade-01", "story": "jade", "request": {"story_id": "jade", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": null, "feedback": null}}
+{"id": "leo-06", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": 1, "choice_text": "Demander de l'aide à la Reine", "free_idea": "Tom a peur du noir", "feedback": "trop_dur"}}
+{"id": "nina-02", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Nina trouve un caillou qui brille", "feedback": null}}
+{"id": "sami-02", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Bip tombe en panne sur la Lune", "feedback": null}}
 {"id": "jade-02", "story": "jade", "request": {"story_id": "jade", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Une baleine appelle à l'aide", "feedback": null}}
+{"id": "leo-07", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": 1, "choice_text": "Suivre Moustache dans la tour", "free_idea": null, "feedback": null}}
+{"id": "nina-03", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Malo se perd dans la forêt", "feedback": null}}
+{"id": "sami-03", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Une planète en bonbons", "feedback": null}}
 {"id": "jade-03", "story": "jade", "request": {"story_id": "jade", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Pistache disparaît", "feedback": null}}
+{"id": "leo-08", "story": "leo", "request": {"story_id": "leo", "chapter_number": 4, "choice_id": null, "choice_text": null, "free_idea": "Un dragon gentil vit sous le château", "feedback": "parfait"}}
+{"id": "nina-04", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Une carte au trésor dans le grenier de mamie Rose", "feedback": null}}
+{"id": "sami-04", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Lina construit une fusée en carton", "feedback": "trop_dur"}}
 {"id": "jade-04", "story": "jade", "request": {"story_id": "jade", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Le sous-marin trouve une ville engloutie", "feedback": "trop_dur"}}
+{"id": "nina-05", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": null, "feedback": "trop_dur"}}
+{"id": "sami-05", "story": "sami", "request": {"story_id": "sami", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": null, "feedback": "parfait"}}
 {"id": "jade-05", "story": "jade", "request": {"story_id": "jade", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Une pieuvre vole les lunettes du capitaine", "feedback": "trop_facile"}}
+{"id": "nina-06", "story": "nina", "request": {"story_id": "nina", "chapter_number": 1, "choice_id": null, "choice_text": null, "free_idea": "Nina parle avec un renard", "feedback": "trop_facile"}}

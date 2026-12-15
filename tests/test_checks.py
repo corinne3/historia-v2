@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from historia.checks import check
+from historia.metrics import measure
 from historia.graph import build_review
 from historia.prompts import CRITERION_WEIGHTS, RawReview, RawScore
 from historia.schemas import (Chapter, ChapterRequest, Choice, DialogueBlock, HeroSheet,
@@ -19,7 +20,7 @@ def first_local_chapter() -> Chapter:
     n = lambda t: NarrationBlock(text=t)
     h = lambda t: DialogueBlock(speaker="hero", is_hero=True, text=t)
     i = lambda k, t: IllustrationBlock(id=f"ill_{k}", scene=t, characters=["Léo"])
-    return Chapter(
+    chapter = Chapter(
         story_id="leo", chapter_number=4, request=REQUEST, title="La lumière bleue",
         hook="La lumière bleue brille comme une étoile, mais elle ne s'éteint pas.",
         blocks=[n("Léo et Tom descendent par la trappe. Moustache suit. Ses yeux brillent. L'épée de Léo tremble."),
@@ -32,6 +33,8 @@ def first_local_chapter() -> Chapter:
                 n("Le chapitre se termine ici. La lumière bleue brille toujours. Qui a mis cette lumière ?")],
         cliffhanger="La lumière bleue brille toujours. Qui a mis cette lumière ?",
         next_choices=[Choice(id=1, text="Aller voir la lumière bleue"), Choice(id=2, text="Revenir au château")])
+    chapter.metrics = measure(chapter, "CP")
+    return chapter
 
 
 def test_code_finds_what_the_small_reviewer_missed():
@@ -40,6 +43,7 @@ def test_code_finds_what_the_small_reviewer_missed():
     assert "répétées" in found and "illustrations se suivent" in found
     assert "hero" in found  # unknown speaker
     assert "suspense final" in found
+    assert "il en faut au moins" in found  # 167 words, 200 needed for a CP child who found it too hard
 
 
 def test_problems_cap_a_perfect_review():
@@ -49,11 +53,13 @@ def test_problems_cap_a_perfect_review():
     assert not review.passed
     by = {s.criterion: s for s in review.scores}
     assert by["desire_to_read"].score == 3 and by["desire_to_read"].target_agents == ["writer"]
-    assert by["reading_level"].score == 5
+    assert by["reading_level"].score == 3  # too short
+    assert by["age_appropriate"].score == 5
 
 
 def test_clean_chapter_has_no_problem():
     from tests.fakes import draft
     from historia.graph import to_chapter
     from tests.fakes import PLAN
-    assert check(to_chapter(REQUEST, PLAN, draft(), "CP", 1), HERO, BIBLE) == []
+    problems = check(to_chapter(REQUEST, PLAN, draft(), "CP", 1), HERO, BIBLE)
+    assert [p.criterion for p in problems] == ["reading_level"]  # the fake chapter is only too short

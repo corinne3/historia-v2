@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from historia.schemas import Chapter, DialogueBlock, HeroSheet, IllustrationBlock, NarrationBlock, StoryBible
 from historia.metrics import sentences
+from historia.prompts import level_target
 
 
 @dataclass
@@ -57,6 +58,16 @@ def check(chapter: Chapter, hero: HeroSheet, bible: StoryBible) -> list[Problem]
         problems.append(Problem("story_coherence", "writer",
                                 f"Personnages inconnus dans les dialogues : {', '.join(unknown)}. "
                                 f"Utilise les vrais noms (le héros s'appelle {hero.first_name})."))
+    low, high = level_target(hero, chapter.request.feedback)["words"]
+    n = chapter.metrics.words if chapter.metrics else 0
+    if n < low * 0.9:
+        problems.append(Problem("reading_level", "writer",
+                                f"Le chapitre fait {n} mots, il en faut au moins {low}. Ajoute des détails "
+                                "concrets et des répliques, sans ajouter d'événement."))
+    elif n > high * 1.15:
+        problems.append(Problem("reading_level", "adapter",
+                                f"Le chapitre fait {n} mots, {high} au plus pour cet enfant. Raccourcis.",
+                                max_score=4))
     last = next((b for b in reversed(chapter.blocks) if isinstance(b, NarrationBlock)), None)
     if last and _norm(chapter.cliffhanger) and _norm(chapter.cliffhanger) in _norm(last.text):
         problems.append(Problem("desire_to_read", "writer",
