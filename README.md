@@ -94,7 +94,7 @@ What we learned:
 1. **The orchestration held.** No crash and no malformed answer left unhandled in 5 chapters. When a review step crashed during development, the SQLite checkpoint let the run restart from that step instead of redoing 15 minutes of writing.
 2. **A 3B reviewer approves almost everything.** It passed 80 % of the chapters while none reached the target length (about 170 words for at least 200 to 250). On the first chapter, it gave 5/5 on all six criteria to a text with repeated sentences, grouped illustrations and the hero called "hero". Checks that code can do (length, repetition, names, layout) now cap the review scores: a small model should not be the judge of what a program can measure.
 3. **On 8 GB, memory is the bottleneck, not compute.** With the writing and the review model loaded together, Windows swapped to disk and generation fell from about 2.7 to 0.2 tokens per second. The review-only model is now unloaded after each call.
-4. **Local is free but about 4 times slower than v1 (which also drew the images), and weaker.** Fine for drafts or for private data; not for a product that sends letters to children without a stronger judge.
+4. **Local is free but slower, and weaker.** About 40 minutes is fine for a letter sent once a week and written overnight; not for a chat. Quality needs a stronger judge before letters reach children.
 
 Limits, stated plainly: 5 chapters of one hero, one grade, so no statistics. The other 19 requests, the API profile on the same set, the same-judge re-scoring and the local illustrations were not run: on this laptop, one more profile means two or three more nights. Everything needed is in the repository (`historia-eval run --profile api`, `historia-eval judge`).
 

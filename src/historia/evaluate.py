@@ -23,7 +23,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from historia import tracing
 from historia.checks import check
-from historia.graph import build_graph, build_review, reviewer_prompt
+from historia.graph import build_graph, build_review, reviewer_prompt, serializer
 from historia.llm import ROOT, ModelSet
 from historia.prompts import REVIEWER_SYSTEM, RawReview, level_target
 from historia.schemas import Chapter, ChapterRequest, HeroSheet, StoryBible
@@ -59,7 +59,7 @@ def run_case(case: dict, models: ModelSet, max_iterations: int) -> dict:
                            "case": case["id"]},
               "run_name": f"eval:{models.profile}:{case['id']}"}
     models.format_errors.clear()
-    graph = build_graph(models, max_iterations, InMemorySaver())
+    graph = build_graph(models, max_iterations, InMemorySaver(serde=serializer()))
     start = time.monotonic()
     record: dict = {"case": case["id"], "profile": models.profile, "models": models.models}
     try:
@@ -113,11 +113,11 @@ def run(profile: str, limit: int | None, max_iterations: int, only: list[str] | 
         target = out / f"{case['id']}.json"
         if target.exists():
             continue
-        print(f"[{i}/{len(cases)}] {case['id']} …", end=" ", flush=True)
+        print(f"[{i}/{len(cases)}] {case['id']} ...", end=" ", flush=True)
         record = run_case(case, models, max_iterations)
         target.write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"{'ok' if record['ok'] else 'ERREUR'} {record['seconds']} s"
-              + (f", note {record['score']}, {'validé' if record['passed'] else 'refusé'}" if record["ok"] else ""))
+        print(f"{'ok' if record['ok'] else 'ERROR'} {record['seconds']} s"
+              + (f", score {record['score']}, {'passed' if record['passed'] else 'failed'}" if record["ok"] else ""))
         tracing.flush()
 
 
